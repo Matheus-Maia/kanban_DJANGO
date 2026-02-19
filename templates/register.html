@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen flex flex-col relative overflow-x-hidden">
+    <div class="absolute inset-0 z-0 pointer-events-none bg-grid-pattern-radial"></div>
+    <div class="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <header class="relative z-10 flex items-center justify-between w-full px-6 py-5 lg:px-12 border-b border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-[#101922]/80 backdrop-blur-md">
+        <a href="{% url 'login' %}" class="flex items-center gap-3 text-primary no-underline">
+            <div class="size-8 text-primary">
+                <svg fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M13.8261 30.5736C16.7203 29.8826 20.2244 29.4783 24 29.4783C27.7756 29.4783 31.2797 29.8826 34.1739 30.5736C36.9144 31.2278 39.9967 32.7669 41.3563 33.8352L24.8486 7.36089C24.4571 6.73303 23.5429 6.73303 23.1514 7.36089L6.64374 33.8352C8.00331 32.7669 11.0856 31.2278 13.8261 30.5736Z" fill="currentColor"></path>
+                    <path clip-rule="evenodd" d="M39.998 35.764C39.9944 35.7463 39.9875 35.7155 39.9748 35.6706C39.9436 35.5601 39.8949 35.4259 39.8346 35.2825C39.8168 35.2403 39.7989 35.1993 39.7813 35.1602C38.5103 34.2887 35.9788 33.0607 33.7095 32.5189C30.9875 31.8691 27.6413 31.4783 24 31.4783C20.3587 31.4783 17.0125 31.8691 14.2905 32.5189C12.0012 33.0654 9.44505 34.3104 8.18538 35.1832C8.17384 35.2075 8.16216 35.233 8.15052 35.2592C8.09919 35.3751 8.05721 35.4886 8.02977 35.589C8.00356 35.6848 8.00039 35.7333 8.00004 35.7388C8.00004 35.739 8 35.7393 8.00004 35.7388C8.00004 35.7641 8.0104 36.0767 8.68485 36.6314C9.34546 37.1746 10.4222 37.7531 11.9291 38.2772C14.9242 39.319 19.1919 40 24 40C28.8081 40 33.0758 39.319 36.0709 38.2772C37.5778 37.7531 38.6545 37.1746 39.3151 36.6314C39.9006 36.1499 39.9857 35.8511 39.998 35.764ZM4.95178 32.7688L21.4543 6.30267C22.6288 4.4191 25.3712 4.41909 26.5457 6.30267L43.0534 32.777C43.0709 32.8052 43.0878 32.8338 43.104 32.8629L41.3563 33.8352C43.104 32.8629 43.1038 32.8626 43.104 32.8629L43.1051 32.865L43.1065 32.8675L43.1101 32.8739L43.1199 32.8918C43.1276 32.906 43.1377 32.9246 43.1497 32.9473C43.1738 32.9925 43.2062 33.0545 43.244 33.1299C43.319 33.2792 43.4196 33.489 43.5217 33.7317C43.6901 34.1321 44 34.9311 44 35.7391C44 37.4427 43.003 38.7775 41.8558 39.7209C40.6947 40.6757 39.1354 41.4464 37.385 42.0552C33.8654 43.2794 29.133 44 24 44C18.867 44 14.1346 43.2794 10.615 42.0552C8.86463 41.4464 7.30529 40.6757 6.14419 39.7209C4.99695 38.7775 3.99999 37.4427 3.99999 35.7391C3.99999 34.8725 4.29264 34.0922 4.49321 33.6393C4.60375 33.3898 4.71348 33.1804 4.79687 33.0311C4.83898 32.9556 4.87547 32.8935 4.9035 32.8471C4.91754 32.8238 4.92954 32.8043 4.93916 32.7889L4.94662 32.777L4.95178 32.7688ZM35.9868 29.004L24 9.77997L12.0131 29.004C12.4661 28.8609 12.9179 28.7342 13.3617 28.6282C16.4281 27.8961 20.0901 27.4783 24 27.4783C27.9099 27.4783 31.5719 27.8961 34.6383 28.6282C35.082 28.7342 35.5339 28.8609 35.9868 29.004Z" fill="currentColor" fill-rule="evenodd"></path>
+                </svg>
+            </div>
+            <h2 class="text-white text-xl font-black tracking-tighter uppercase italic">TaskFlow</h2>
+        </a>
+        <div class="flex items-center gap-4">
+            <span class="text-slate-400 text-sm hidden sm:block">Já é membro?</span>
+            <a href="{% url 'login' %}" class="text-white text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors px-5 py-2 rounded-lg border border-white/10 no-underline">Login</a>
+        </div>
+    </header>
+
+    <main class="relative z-10 flex flex-1 flex-col items-center justify-center p-4 py-12 w-full">
+        <div class="w-full max-w-[520px] bg-white dark:bg-[#15202b] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+            <div class="relative px-8 pt-10 pb-6 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex flex-col gap-2">
+                    <h1 class="text-3xl md:text-4xl font-black tracking-[-0.03em] text-slate-900 dark:text-white uppercase italic">
+                        Entre para o <span class="text-primary">Time</span>
+                    </h1>
+                    <p class="text-slate-500 dark:text-slate-400 text-base font-medium">Comece a organizar seu caos. Leva menos de um minuto.</p>
+                </div>
+                <div class="absolute top-0 right-0 p-4 opacity-10 rotate-12">
+                    <span class="material-symbols-outlined text-8xl text-primary">syringe</span>
+                </div>
+            </div>
+
+            <div class="p-8 flex flex-col gap-6">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="bg-red-500/10 border border-red-500 text-red-500 px-4 py-2 rounded text-sm font-bold">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="POST" action="{% url 'register' %}" class="flex flex-col gap-6">
+                    {% csrf_token %}
+                    
+                    <div class="flex flex-col gap-2 group">
+                        <label class="text-slate-900 dark:text-slate-200 text-sm font-bold uppercase tracking-wide" for="username">Usuário</label>
+                        <div class="relative flex w-full items-center rounded-lg bg-slate-50 dark:bg-[#1a2633] border border-slate-200 dark:border-slate-700 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all duration-200">
+                            <input name="username" class="w-full bg-transparent border-none text-slate-900 dark:text-white placeholder:text-slate-400 px-4 py-3.5 focus:ring-0 text-base font-medium rounded-lg" id="username" placeholder="Escolha um handle único" type="text" required />
+                            <div class="pr-4 text-slate-400 group-focus-within:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">person</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2 group">
+                        <label class="text-slate-900 dark:text-slate-200 text-sm font-bold uppercase tracking-wide" for="email">Email</label>
+                        <div class="relative flex w-full items-center rounded-lg bg-slate-50 dark:bg-[#1a2633] border border-slate-200 dark:border-slate-700 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all duration-200">
+                            <input name="email" class="w-full bg-transparent border-none text-slate-900 dark:text-white placeholder:text-slate-400 px-4 py-3.5 focus:ring-0 text-base font-medium rounded-lg" id="email" placeholder="nome@exemplo.com" type="email" required />
+                            <div class="pr-4 text-slate-400 group-focus-within:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-[20px]">mail</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-5">
+                        <div class="flex flex-col gap-2 flex-1 group">
+                            <label class="text-slate-900 dark:text-slate-200 text-sm font-bold uppercase tracking-wide" for="password">Senha</label>
+                            <div class="relative flex w-full items-center rounded-lg bg-slate-50 dark:bg-[#1a2633] border border-slate-200 dark:border-slate-700 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all duration-200">
+                                <input name="password" class="w-full bg-transparent border-none text-slate-900 dark:text-white placeholder:text-slate-400 px-4 py-3.5 focus:ring-0 text-base font-medium rounded-lg" id="password" placeholder="Crie uma senha" type="password" required />
+                                <div class="pr-4 text-slate-400 group-focus-within:text-primary transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">lock</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-2 flex-1 group">
+                            <label class="text-slate-900 dark:text-slate-200 text-sm font-bold uppercase tracking-wide" for="confirm_password">Confirmar</label>
+                            <div class="relative flex w-full items-center rounded-lg bg-slate-50 dark:bg-[#1a2633] border border-slate-200 dark:border-slate-700 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all duration-200">
+                                <input name="confirm_password" class="w-full bg-transparent border-none text-slate-900 dark:text-white placeholder:text-slate-400 px-4 py-3.5 focus:ring-0 text-base font-medium rounded-lg" id="confirm_password" placeholder="Repita a senha" type="password" required />
+                                <div class="pr-4 text-slate-400 group-focus-within:text-primary transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">check_circle</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 mt-2">
+                        <div class="relative flex items-center">
+                            <input name="terms" class="h-5 w-5 rounded border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-[#1a2633] text-primary focus:ring-2 focus:ring-primary/20 cursor-pointer" id="terms" type="checkbox" required />
+                        </div>
+                        <label class="text-sm text-slate-500 dark:text-slate-400 font-medium leading-tight select-none" for="terms">
+                            Eu concordo com os <a class="text-primary hover:text-primary/80 font-bold underline decoration-2 decoration-transparent hover:decoration-current transition-all" href="#">Termos de Serviço</a> e <a class="text-primary hover:text-primary/80 font-bold underline decoration-2 decoration-transparent hover:decoration-current transition-all" href="#">Política de Privacidade</a>.
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="group relative w-full flex items-center justify-center gap-2 bg-primary hover:bg-blue-600 active:bg-blue-700 text-white text-base font-black uppercase tracking-wide py-4 rounded-lg shadow-lg shadow-primary/25 transition-all duration-200 overflow-hidden mt-2 cursor-pointer">
+                        <span class="relative z-10">Registrar Agora</span>
+                        <span class="material-symbols-outlined relative z-10 transition-transform group-hover:translate-x-1">arrow_forward</span>
+                        <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+                    </button>
+                </form>
+
+                <div class="relative flex items-center gap-4 py-2">
+                    <div class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">ou continue com</span>
+                    <div class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <button type="button" class="flex items-center justify-center gap-3 h-12 rounded-lg bg-slate-50 dark:bg-[#1a2633] border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-white font-bold transition-all">
+                        <img alt="Google Logo" class="w-5 h-5" src="https://lh3.googleusercontent.com/COxitq8kLLEpOmJYJKX_i1J8i1s3hX6p-F6w2vR71s4XzV8oN7aq2_E1a9=s0"/>
+                        <span>Google</span>
+                    </button>
+                    <button type="button" class="flex items-center justify-center gap-3 h-12 rounded-lg bg-slate-50 dark:bg-[#1a2633] border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-white font-bold transition-all">
+                        <img alt="GitHub Logo" class="w-5 h-5 invert dark:invert-0" src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"/>
+                        <span>GitHub</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 flex gap-6 text-sm font-medium text-slate-500">
+            <a class="hover:text-primary transition-colors" href="#">Central de Ajuda</a>
+            <a class="hover:text-primary transition-colors" href="#">Privacidade</a>
+            <a class="hover:text-primary transition-colors" href="#">Termos</a>
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="bg-background-light dark:bg-street-black font-display text-white overflow-hidden h-screen flex flex-col">
+    <header class="flex-none border-b border-[#333] bg-[#111] px-6 py-4 z-20 shadow-lg relative">
+        <div class="flex items-center justify-between mx-auto w-full max-w-[1920px]">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center justify-center w-10 h-10 bg-street-yellow-s3 rounded-lg street-shadow text-black transform -rotate-3">
+                    <span class="material-symbols-outlined text-2xl font-black">syringe</span>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight text-white uppercase italic">Street<span class="text-street-yellow-s3">Task</span></h1>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <div class="flex items-center gap-3 bg-street-dark-s3 px-3 py-1.5 rounded-full border border-[#333]">
+                    <div class="flex flex-col text-right">
+                        <span class="text-xs text-gray-400 font-medium">Logado como</span>
+                        <span class="text-sm font-bold text-white leading-none">{{ request.user.username }}</span>
+                    </div>
+                </div>
+                <a href="{% url 'logout' %}" class="flex items-center gap-2 text-gray-400 hover:text-white transition-colors group">
+                    <span class="text-sm font-bold uppercase tracking-wider group-hover:underline decoration-street-yellow-s3 decoration-2 underline-offset-4">Sair</span>
+                    <span class="material-symbols-outlined text-[20px]">logout</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-x-auto overflow-y-hidden bg-[#0a0a0a] bg-graffiti-pattern relative">
+        <div class="absolute top-0 left-0 w-full h-full pointer-events-none opacity-5 z-0" style="background: radial-gradient(circle at 50% 50%, #258cf4 0%, transparent 50%); mix-blend-mode: screen;"></div>
+        
+        <div class="h-full flex px-6 py-6 gap-6 min-w-max mx-auto max-w-[1920px] relative z-10">
+            
+            <div class="flex flex-col w-[380px] h-full bg-[#111] rounded-xl border border-[#333] shadow-2xl overflow-hidden">
+                <div class="p-4 border-b border-[#222] bg-gradient-to-r from-[#111] to-[#161616] flex justify-between items-center sticky top-0 z-10">
+                    <div class="flex items-center gap-3">
+                        <div class="size-3 rounded-full bg-street-green animate-pulse"></div>
+                        <h2 class="text-lg font-black tracking-wide text-white">BACKLOG</h2>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-[#222] text-gray-400">{{ tasks_backlog|length }}</span>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar">
+                    
+                    <button id="open-create-task" class="w-full group flex items-center justify-center gap-2 p-3 rounded-lg border-2 border-dashed border-[#333] hover:border-street-yellow-s3 hover:bg-street-yellow-s3/10 transition-all cursor-pointer mb-4">
+                        <span class="material-symbols-outlined text-gray-400 group-hover:text-street-yellow-s3">add_circle</span>
+                        <span class="text-sm font-bold text-gray-400 group-hover:text-street-yellow-s3">Nova Tarefa</span>
+                    </button>
+
+                    <!-- Modal: Create Task -->
+                    <div id="create-task-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-50">
+                        <div class="w-[480px] bg-[#0b0b0b] rounded-lg border border-[#333] p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-bold">Criar Nova Tarefa</h3>
+                                <button id="close-create-task" class="text-gray-400">✕</button>
+                            </div>
+                            <form method="POST" action="">
+                                {% csrf_token %}
+                                <input type="hidden" name="create_task" value="1">
+                                <div class="mb-3">
+                                    <label class="text-xs text-gray-400">Título</label>
+                                    <input name="title" required class="w-full p-2 rounded bg-[#0b0b0b] border border-[#333] text-white" />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="text-xs text-gray-400">Descrição</label>
+                                    <textarea name="description" rows="4" class="w-full p-2 rounded bg-[#0b0b0b] border border-[#333] text-white"></textarea>
+                                </div>
+                                <div class="flex gap-3 items-end">
+                                    <div>
+                                        <label class="text-xs text-gray-400">Prioridade</label>
+                                        <input name="priority" type="number" min="1" max="5" value="3" class="w-24 p-2 rounded bg-[#0b0b0b] border border-[#333] text-white" />
+                                    </div>
+                                    <div class="flex-1">
+                                        <label class="text-xs text-gray-400">Atribuir a (opcional)</label>
+                                        <select name="assign_to" class="w-full p-2 rounded bg-[#0b0b0b] border border-[#333] text-white">
+                                            <option value="">-- Nenhum --</option>
+                                            {% for u in users %}
+                                            <option value="{{ u.id }}">{{ u.username }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mt-4 flex justify-end gap-2">
+                                    <button type="button" id="cancel-create" class="px-4 py-2 rounded bg-[#222] text-gray-300">Cancelar</button>
+                                    <button type="submit" class="px-4 py-2 rounded bg-street-yellow-s3 text-black font-bold">Criar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    {% for task in tasks_backlog %}
+                    <div class="bg-[#1a1a1a] p-4 rounded-lg border-l-4 border-street-green card-shadow hover:translate-y-[-2px] transition-transform duration-200">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="px-2 py-1 rounded bg-street-green/20 text-street-green text-[10px] font-bold uppercase tracking-wider">Livre</span>
+                            <span class="text-gray-500 text-xs font-mono">#TSK-{{ task.id }}</span>
+                        </div>
+                        <h3 class="text-white font-bold text-base leading-snug mb-2">{{ task.title }}</h3>
+                        <p class="text-gray-400 text-sm mb-2 line-clamp-2">{{ task.description }}</p>
+                        <div class="text-xs text-gray-400 mb-2">Atribuído a: <span class="text-sm text-white font-bold">{% if task.assigned_to %}{{ task.assigned_to }}{% else %}—{% endif %}</span></div>
+                        <button class="details-toggle text-xs text-street-yellow-s3 hover:underline" data-task-id="{{ task.id }}">Detalhes</button>
+                        <div class="task-details hidden mt-3 text-sm text-gray-300" id="details-{{ task.id }}">
+                            <div class="mb-2">Descrição completa:</div>
+                            <div class="mb-3 text-gray-200">{{ task.description }}</div>
+                            <div class="mb-1 text-xs text-gray-400">Histórico:</div>
+                            <ul class="text-xs text-gray-300 space-y-1">
+                                {% for a in task.audits.all %}
+                                <li>#{{ a.id }} — {{ a.timestamp|date:"d/m H:i" }} — {{ a.action }}{% if a.user %} por {{ a.user.username }}{% endif %}</li>
+                                {% empty %}
+                                <li class="text-gray-500">Sem histórico ainda.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="flex items-center justify-between mt-3 pt-3 border-t border-[#333]">
+                            <div class="flex items-center gap-1 text-gray-500 text-xs">
+                                <span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                                <span>{{ task.created_at|date:"d/m" }}</span>
+                            </div>
+                            <div class="flex gap-2 w-full max-w-[220px]">
+                                <form method="POST" action="" class="flex-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="task_id" value="{{ task.id }}">
+                                    <input type="hidden" name="new_status" value="IN_PROGRESS">
+                                    <button type="submit" class="w-full bg-street-yellow-s3 hover:bg-[#F7DC6F] text-black text-xs font-bold px-3 py-1.5 rounded flex items-center gap-1 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] active:shadow-none active:translate-x-[1px] active:translate-y-[1px] transition-all">
+                                        <span>Pegar</span>
+                                        <span class="material-symbols-outlined text-[14px]">pan_tool_alt</span>
+                                    </button>
+                                </form>
+                                <form method="POST" action="" class="flex-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="task_id" value="{{ task.id }}">
+                                    <select name="assign_to_user_id" class="w-full p-2 rounded bg-[#0b0b0b] border border-[#333] text-white text-xs">
+                                        <option value="">Atribuir...</option>
+                                        {% for u in users %}
+                                        <option value="{{ u.id }}">{{ u.username }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="mt-2 w-full text-xs bg-[#222] text-gray-200 rounded px-2 py-1">Atribuir</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-center text-sm py-4">Sem tarefas no backlog.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="flex flex-col w-[380px] h-full bg-[#111] rounded-xl border border-[#333] shadow-2xl overflow-hidden">
+                <div class="p-4 border-b border-[#222] bg-gradient-to-r from-[#111] to-[#161616] flex justify-between items-center sticky top-0 z-10">
+                    <div class="flex items-center gap-3">
+                        <div class="size-3 rounded-full bg-primary animate-pulse"></div>
+                        <h2 class="text-lg font-black tracking-wide text-white">EM ANDAMENTO</h2>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-primary/20 text-primary">{{ tasks_progress|length }}</span>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar">
+                    {% for task in tasks_progress %}
+                    <div class="bg-[#1a1a1a] p-4 rounded-lg border border-primary/30 shadow-[0_0_15px_rgba(37,140,244,0.1)]">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="px-2 py-1 rounded bg-primary/20 text-primary text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[12px] animate-spin">sync</span> Hacking...
+                            </span>
+                            <span class="text-gray-500 text-xs font-mono">#TSK-{{ task.id }}</span>
+                        </div>
+                        <h3 class="text-white font-bold text-base leading-snug mb-3">{{ task.title }}</h3>
+                        <div class="text-xs text-gray-400 mb-2">Atribuído a: <span class="text-sm text-white font-bold">{% if task.assigned_to %}{{ task.assigned_to }}{% else %}—{% endif %}</span></div>
+                        <button class="details-toggle text-xs text-street-yellow-s3 hover:underline mb-2" data-task-id="{{ task.id }}">Detalhes</button>
+                        <div class="task-details hidden mt-2 text-sm text-gray-300" id="details-{{ task.id }}">
+                            <div class="mb-2">Descrição completa:</div>
+                            <div class="mb-3 text-gray-200">{{ task.description }}</div>
+                            <div class="mb-1 text-xs text-gray-400">Histórico:</div>
+                            <ul class="text-xs text-gray-300 space-y-1">
+                                {% for a in task.audits.all %}
+                                <li>#{{ a.id }} — {{ a.timestamp|date:"d/m H:i" }} — {{ a.action }}{% if a.user %} por {{ a.user.username }}{% endif %}</li>
+                                {% empty %}
+                                <li class="text-gray-500">Sem histórico ainda.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="flex items-center justify-end mt-2 pt-3 border-t border-[#333]">
+                            <form method="POST" action="" class="w-full">
+                                {% csrf_token %}
+                                <input type="hidden" name="task_id" value="{{ task.id }}">
+                                <input type="hidden" name="new_status" value="DONE">
+                                <button class="bg-primary hover:bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded flex items-center gap-2 w-full justify-center transition-colors">
+                                    <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                                    Concluir
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="flex flex-col w-[380px] h-full bg-[#111] rounded-xl border border-[#333] shadow-2xl overflow-hidden opacity-90">
+                 <div class="p-4 border-b border-[#222] bg-gradient-to-r from-[#111] to-[#161616] flex justify-between items-center sticky top-0 z-10">
+                    <div class="flex items-center gap-3">
+                        <div class="size-3 rounded-full bg-gray-500"></div>
+                        <h2 class="text-lg font-black tracking-wide text-gray-300">CONCLUÍDO</h2>
+                        <span class="px-2 py-0.5 rounded text-xs font-bold bg-[#222] text-gray-500">{{ tasks_done|length }}</span>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar">
+                    {% for task in tasks_done %}
+                    <div class="bg-[#161616] p-4 rounded-lg border border-[#222] opacity-75 hover:opacity-100 transition-opacity">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-1 text-gray-500">
+                                <span class="material-symbols-outlined text-[14px]">done_all</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider">Feito</span>
+                            </div>
+                            <span class="text-gray-600 text-xs font-mono">#TSK-{{ task.id }}</span>
+                        </div>
+                        <h3 class="text-gray-400 font-bold text-base leading-snug mb-3 line-through decoration-gray-600 decoration-2">{{ task.title }}</h3>
+                        <div class="text-xs text-gray-400">Atribuído a: <span class="text-sm text-gray-200 font-bold">{% if task.assigned_to %}{{ task.assigned_to }}{% else %}—{% endif %}</span></div>
+                        <button class="details-toggle text-xs text-street-yellow-s3 hover:underline mt-2" data-task-id="{{ task.id }}">Detalhes</button>
+                        <div class="task-details hidden mt-2 text-sm text-gray-300" id="details-{{ task.id }}">
+                            <div class="mb-2">Descrição completa:</div>
+                            <div class="mb-3 text-gray-200">{{ task.description }}</div>
+                            <div class="mb-1 text-xs text-gray-400">Histórico:</div>
+                            <ul class="text-xs text-gray-300 space-y-1">
+                                {% for a in task.audits.all %}
+                                <li>#{{ a.id }} — {{ a.timestamp|date:"d/m H:i" }} — {{ a.action }}{% if a.user %} por {{ a.user.username }}{% endif %}</li>
+                                {% empty %}
+                                <li class="text-gray-500">Sem histórico ainda.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const openBtn = document.getElementById('open-create-task');
+    const modal = document.getElementById('create-task-modal');
+    const closeBtn = document.getElementById('close-create-task');
+    const cancelBtn = document.getElementById('cancel-create');
+    function open(){ modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    function close(){ modal.classList.remove('flex'); modal.classList.add('hidden'); }
+    if(openBtn) openBtn.addEventListener('click', open);
+    if(closeBtn) closeBtn.addEventListener('click', close);
+    if(cancelBtn) cancelBtn.addEventListener('click', close);
+    if(modal) modal.addEventListener('click', function(e){ if(e.target===modal) close(); });
+    // detalhes: toggles para cada tarefa
+    document.querySelectorAll('.details-toggle').forEach(function(btn){
+        btn.addEventListener('click', function(e){
+            const id = btn.getAttribute('data-task-id');
+            const details = document.getElementById('details-' + id);
+            if(!details) return;
+            details.classList.toggle('hidden');
+        });
+    });
+});
+</script>
+<script>
+// WebSocket client: conecta ao canal 'tasks' e recarrega a página ao receber eventos.
+(function(){
+    try{
+        const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+        const wsPath = wsScheme + '://' + window.location.host + '/ws/tasks/';
+        const socket = new WebSocket(wsPath);
+        socket.addEventListener('open', function(){ console.log('WebSocket connected:', wsPath); });
+        socket.addEventListener('message', function(e){
+            try{
+                const data = JSON.parse(e.data);
+                console.log('WS event:', data);
+                // ação simples e segura: recarregar para refletir mudanças em todas as colunas
+                window.location.reload();
+            }catch(err){ console.error('WS message parse error', err); }
+        });
+        socket.addEventListener('close', function(){ console.log('WebSocket closed'); });
+        socket.addEventListener('error', function(err){ console.error('WebSocket error', err); });
+    }catch(err){ console.error('WebSocket init failed', err); }
+})();
+</script>
+{% endblock %}
